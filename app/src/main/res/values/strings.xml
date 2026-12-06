@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Моё расписание</string>
+    <string name="widget_name">Моё расписание</string>
+    <string name="widget_description">Уроки на сегодня: подсветка текущего урока, перемены и отсчёт времени</string>
+    <string name="no_lessons_today">Сегодня уроков нет</string>
+</resources>

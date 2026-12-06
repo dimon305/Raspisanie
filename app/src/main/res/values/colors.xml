@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cream">#FFF1DC</color>
+    <color name="card_white">#FFFFFF</color>
+    <color name="warm_brown">#60452D</color>
+    <color name="soft_beige">#987653</color>
+    <color name="pastel_green">#DDECCF</color>
+    <color name="ic_launcher_background">#FFF1DC</color>
+</resources>
