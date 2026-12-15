@@ -104,13 +104,13 @@ private fun radius(style:String)=when(style){DesignStyles.GLASS->26.dp;DesignSty
 }
 @Composable private fun ColorWidget(ui:DayUi,p:SchedulePalette,compact:Boolean) {
     Column(GlanceModifier.fillMaxSize().padding(10.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically){Text("✦ "+ui.dayTitle,style=colorStyle(p,13.sp),modifier=GlanceModifier.defaultWeight());Text(ui.dateText,style=TextStyle(color=ColorProvider(p.beige),fontSize=8.sp))}
+        Row(verticalAlignment=Alignment.CenterVertically){Text("✦ "+ui.dayTitle,style=colorStyle(p,13.sp),modifier=GlanceModifier.width(90.dp));Text(ui.dateText,style=TextStyle(color=ColorProvider(p.beige),fontSize=8.sp))}
         Spacer(GlanceModifier.height(6.dp))
         if(!ui.isSchoolDay) Empty(p) else if(compact) Focus(ui,p) else {
             ui.lessons.take(4).forEachIndexed{i,l->
                 Row(GlanceModifier.fillMaxWidth().padding(vertical=2.dp).background(ColorProvider(if(l.isCurrent)p.green else if(i%2==0)p.alternate else p.card)).cornerRadius(10.dp).padding(horizontal=8.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically){
                     Text(l.number.toString().padStart(2,'0'),style=TextStyle(color=ColorProvider(p.brown),fontSize=10.sp,fontWeight=FontWeight.Bold),modifier=GlanceModifier.width(22.dp))
-                    Text(l.name,style=TextStyle(color=ColorProvider(p.brown),fontSize=10.sp,fontWeight=FontWeight.Medium),modifier=GlanceModifier.defaultWeight(),maxLines=1)
+                    Text(l.name,style=TextStyle(color=ColorProvider(p.brown),fontSize=10.sp,fontWeight=FontWeight.Medium),modifier=GlanceModifier.width(90.dp),maxLines=1)
                     Text(l.time.substringBefore("–"),style=TextStyle(color=ColorProvider(p.beige),fontSize=8.sp))
                 }
             }
@@ -130,7 +130,7 @@ private fun focusLesson(ui:DayUi)=ui.lessons.firstOrNull{it.isCurrent}?:ui.lesso
     ui.lessons.take(5).forEach{l->
         Row(GlanceModifier.fillMaxWidth().padding(vertical=2.dp),verticalAlignment=Alignment.CenterVertically){
             Text(l.number.toString().padStart(2,'0'),style=TextStyle(color=ColorProvider(p.beige),fontSize=9.sp),modifier=GlanceModifier.width(20.dp))
-            Text(l.name,style=TextStyle(color=ColorProvider(p.brown),fontSize=size,fontWeight=if(l.isCurrent)FontWeight.Bold else FontWeight.Normal),modifier=GlanceModifier.defaultWeight(),maxLines=1)
+            Text(l.name,style=TextStyle(color=ColorProvider(p.brown),fontSize=size,fontWeight=if(l.isCurrent)FontWeight.Bold else FontWeight.Normal),modifier=GlanceModifier.width(90.dp),maxLines=1)
             Text(if(l.isCurrent)"●" else l.time.substringBefore("–"),style=TextStyle(color=ColorProvider(p.beige),fontSize=8.sp))
         }
     }
