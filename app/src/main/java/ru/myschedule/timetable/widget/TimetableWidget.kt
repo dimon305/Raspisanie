@@ -105,7 +105,7 @@ private fun radius(style:String)=when(style){DesignStyles.GLASS->26.dp;DesignSty
 }
 @Composable private fun ColorWidget(ui:DayUi,p:SchedulePalette,compact:Boolean) {
     Column(GlanceModifier.fillMaxSize().padding(10.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically){Text("✦ "+ui.dayTitle,colorStyle(p,13.sp),modifier=GlanceModifier.defaultWeight());Text(ui.dateText,style=TextStyle(color=ColorProvider(p.beige),fontSize=8.sp))}
+        Row(verticalAlignment=Alignment.CenterVertically){Text("✦ "+ui.dayTitle,style=colorStyle(p,13.sp),modifier=GlanceModifier.defaultWeight());Text(ui.dateText,style=TextStyle(color=ColorProvider(p.beige),fontSize=8.sp))}
         Spacer(GlanceModifier.height(6.dp))
         if(!ui.isSchoolDay) Empty(p) else if(compact) Focus(ui,p) else {
             ui.lessons.take(4).forEachIndexed{i,l->
