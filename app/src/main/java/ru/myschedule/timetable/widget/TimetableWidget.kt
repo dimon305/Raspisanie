@@ -20,7 +20,6 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.defaultWeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -79,7 +78,7 @@ private fun radius(style:String)=when(style){DesignStyles.GLASS->26.dp;DesignSty
 @Composable private fun GlassWidget(ui:DayUi,p:SchedulePalette,compact:Boolean) {
     Column(GlanceModifier.fillMaxSize().padding(10.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Text("MY DAY",style=TextStyle(color=ColorProvider(p.beige),fontSize=8.sp,fontWeight=FontWeight.Bold),modifier=GlanceModifier.defaultWeight())
+            Text("MY DAY",style=TextStyle(color=ColorProvider(p.beige),fontSize=8.sp,fontWeight=FontWeight.Bold),modifier=GlanceModifier.width(88.dp))
             Text(ui.dateText,style=TextStyle(color=ColorProvider(p.beige),fontSize=9.sp))
         }
         Spacer(GlanceModifier.height(6.dp))
