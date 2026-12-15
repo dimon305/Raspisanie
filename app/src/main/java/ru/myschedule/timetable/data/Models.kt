@@ -16,6 +16,7 @@ data class ScheduleState(
     val slots: List<Slot>,
     val showSeventh: Boolean,
     val widgetSize: String,
+    val design: String,
 ) {
     val lessonLimit: Int get() = if (showSeventh) MAX_LESSONS else MAX_LESSONS - 1
 
@@ -30,6 +31,11 @@ data class ScheduleState(
         const val SIZE_AUTO = "auto"
         const val SIZE_COMPACT = "compact"
         const val SIZE_EXPANDED = "expanded"
+
+        const val DESIGN_SOFT = "soft"
+        const val DESIGN_GLASS = "glass"
+        const val DESIGN_PREMIUM = "premium"
+        const val DESIGN_COLORFUL = "colorful"
 
         val DEFAULT_DAYS: List<List<String>> = listOf(
             listOf(
@@ -85,6 +91,12 @@ data class ScheduleState(
             Slot(LocalTime.of(14, 20), LocalTime.of(15, 0)),
         )
 
-        fun default(): ScheduleState = ScheduleState(DEFAULT_DAYS, DEFAULT_SLOTS, true, SIZE_AUTO)
+        fun default(): ScheduleState = ScheduleState(
+            days = DEFAULT_DAYS,
+            slots = DEFAULT_SLOTS,
+            showSeventh = true,
+            widgetSize = SIZE_AUTO,
+            design = DESIGN_SOFT,
+        )
     }
 }

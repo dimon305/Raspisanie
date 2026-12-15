@@ -2,7 +2,6 @@ package ru.myschedule.timetable.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,7 +38,9 @@ import ru.myschedule.timetable.logic.BreakRow
 import ru.myschedule.timetable.logic.DayUi
 import ru.myschedule.timetable.logic.LessonRow
 import ru.myschedule.timetable.logic.buildDayUi
-import ru.myschedule.timetable.ui.theme.Palette
+import ru.myschedule.timetable.ui.theme.DesignStyles
+import ru.myschedule.timetable.ui.theme.SchedulePalette
+import ru.myschedule.timetable.ui.theme.paletteFor
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -56,6 +57,13 @@ class TimetableWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val state = ScheduleRepository(context).stateOnce()
         val dayUi = buildDayUi(state, LocalDate.now(), LocalTime.now())
+        val palette = paletteFor(state.design)
+        val corner = when (state.design) {
+            DesignStyles.PREMIUM -> 12.dp
+            DesignStyles.GLASS -> 26.dp
+            DesignStyles.COLORFUL -> 23.dp
+            else -> 19.dp
+        }
         provideContent {
             val size = LocalSize.current
             val compact = when (state.widgetSize) {
@@ -66,31 +74,32 @@ class TimetableWidget : GlanceAppWidget() {
             Box(
                 modifier = GlanceModifier
                     .fillMaxSize()
-                    .background(ColorProvider(Palette.cream))
-                    .cornerRadius(18.dp)
+                    .background(ColorProvider(palette.cream))
+                    .cornerRadius(corner)
                     .clickable(actionStartActivity<MainActivity>())
             ) {
-                if (compact) CompactContent(dayUi) else ExpandedContent(dayUi)
+                if (compact) CompactContent(dayUi, palette)
+                else ExpandedContent(dayUi, palette, state.design)
             }
         }
     }
 }
 
 @Composable
-private fun CompactContent(ui: DayUi) {
-    Column(modifier = GlanceModifier.fillMaxSize().padding(10.dp)) {
+private fun CompactContent(ui: DayUi, palette: SchedulePalette) {
+    Column(modifier = GlanceModifier.fillMaxSize().padding(11.dp)) {
         Text(
             text = if (ui.isSchoolDay) "${ui.dayTitle} · ${ui.dateText}" else ui.dayTitle,
-            style = TextStyle(color = ColorProvider(Palette.beige), fontSize = 11.sp),
+            style = TextStyle(color = ColorProvider(palette.beige), fontSize = 10.sp, fontWeight = FontWeight.Medium),
             maxLines = 1,
         )
-        Spacer(modifier = GlanceModifier.height(4.dp))
+        Spacer(modifier = GlanceModifier.height(5.dp))
         if (!ui.isSchoolDay) {
             Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
                     text = "Сегодня уроков нет",
                     style = TextStyle(
-                        color = ColorProvider(Palette.brown),
+                        color = ColorProvider(palette.brown),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -108,25 +117,21 @@ private fun CompactContent(ui: DayUi) {
             }
             Text(
                 text = tag,
-                style = TextStyle(color = ColorProvider(Palette.beige), fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = ColorProvider(palette.beige), fontSize = 10.sp, fontWeight = FontWeight.Bold),
             )
             Text(
                 text = focus.name,
-                style = TextStyle(color = ColorProvider(Palette.brown), fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = ColorProvider(palette.brown), fontSize = 15.sp, fontWeight = FontWeight.Bold),
                 maxLines = 2,
             )
             Text(
                 text = focus.time,
-                style = TextStyle(color = ColorProvider(Palette.beige), fontSize = 11.sp),
+                style = TextStyle(color = ColorProvider(palette.beige), fontSize = 11.sp),
             )
-            Spacer(modifier = GlanceModifier.height(4.dp))
+            Spacer(modifier = GlanceModifier.height(5.dp))
             Text(
                 text = ui.statusLine,
-                style = TextStyle(
-                    color = ColorProvider(Palette.brown),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
+                style = TextStyle(color = ColorProvider(palette.brown), fontSize = 10.sp, fontWeight = FontWeight.Medium),
                 maxLines = 1,
             )
         }
@@ -134,16 +139,16 @@ private fun CompactContent(ui: DayUi) {
 }
 
 @Composable
-private fun ExpandedContent(ui: DayUi) {
+private fun ExpandedContent(ui: DayUi, palette: SchedulePalette, design: String) {
     Column(modifier = GlanceModifier.fillMaxSize().padding(10.dp)) {
         Text(
             text = ui.dayTitle,
-            style = TextStyle(color = ColorProvider(Palette.brown), fontSize = 14.sp, fontWeight = FontWeight.Bold),
+            style = TextStyle(color = ColorProvider(palette.brown), fontSize = 14.sp, fontWeight = FontWeight.Bold),
             maxLines = 1,
         )
         Text(
             text = if (ui.isSchoolDay) "${ui.dateText} · ${ui.statusLine}" else ui.statusLine,
-            style = TextStyle(color = ColorProvider(Palette.beige), fontSize = 11.sp),
+            style = TextStyle(color = ColorProvider(palette.beige), fontSize = 10.sp),
             maxLines = 1,
         )
         Spacer(modifier = GlanceModifier.height(6.dp))
@@ -152,7 +157,7 @@ private fun ExpandedContent(ui: DayUi) {
                 Text(
                     text = "Сегодня уроков нет",
                     style = TextStyle(
-                        color = ColorProvider(Palette.brown),
+                        color = ColorProvider(palette.brown),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
@@ -162,9 +167,9 @@ private fun ExpandedContent(ui: DayUi) {
         } else {
             LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
                 ui.lessons.forEachIndexed { position, lesson ->
-                    item { LessonRowItem(lesson) }
+                    item { LessonRowItem(lesson, palette, design, position) }
                     ui.breaksByPosition[position]?.let { breakRow ->
-                        item { BreakRowItem(breakRow) }
+                        item { BreakRowItem(breakRow, palette) }
                     }
                 }
             }
@@ -173,20 +178,25 @@ private fun ExpandedContent(ui: DayUi) {
 }
 
 @Composable
-private fun LessonRowItem(lesson: LessonRow) {
+private fun LessonRowItem(lesson: LessonRow, palette: SchedulePalette, design: String, position: Int) {
+    val rowColor = when {
+        lesson.isCurrent -> palette.green
+        design == DesignStyles.COLORFUL && position % 2 == 1 -> palette.alternate
+        else -> palette.card
+    }
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
             .padding(vertical = 2.dp)
-            .background(ColorProvider(if (lesson.isCurrent) Palette.green else Palette.card))
-            .cornerRadius(10.dp)
+            .background(ColorProvider(rowColor))
+            .cornerRadius(if (design == DesignStyles.PREMIUM) 8.dp else 11.dp)
             .padding(horizontal = 8.dp, vertical = 5.dp),
         verticalAlignment = Alignment.Vertical.CenterVertically,
     ) {
         Text(
             text = lesson.number.toString(),
             style = TextStyle(
-                color = ColorProvider(if (lesson.isCurrent) Palette.brown else Palette.beige),
+                color = ColorProvider(if (lesson.isCurrent) palette.brown else palette.beige),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
             ),
@@ -195,37 +205,33 @@ private fun LessonRowItem(lesson: LessonRow) {
         Column(modifier = GlanceModifier.defaultWeight()) {
             Text(
                 text = lesson.name,
-                style = TextStyle(
-                    color = ColorProvider(Palette.brown),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
+                style = TextStyle(color = ColorProvider(palette.brown), fontSize = 12.sp, fontWeight = FontWeight.Medium),
                 maxLines = 1,
             )
             Text(
                 text = lesson.time,
-                style = TextStyle(color = ColorProvider(Palette.beige), fontSize = 10.sp),
+                style = TextStyle(color = ColorProvider(palette.beige), fontSize = 10.sp),
             )
         }
         when {
             lesson.isCurrent -> Text(
                 text = "Сейчас",
-                style = TextStyle(color = ColorProvider(Palette.brown), fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = ColorProvider(palette.brown), fontSize = 10.sp, fontWeight = FontWeight.Bold),
             )
             lesson.isNext -> Text(
                 text = "Далее",
-                style = TextStyle(color = ColorProvider(Palette.beige), fontSize = 10.sp),
+                style = TextStyle(color = ColorProvider(palette.beige), fontSize = 10.sp),
             )
         }
     }
 }
 
 @Composable
-private fun BreakRowItem(breakRow: BreakRow) {
+private fun BreakRowItem(breakRow: BreakRow, palette: SchedulePalette) {
     Row(modifier = GlanceModifier.fillMaxWidth().padding(start = 18.dp, top = 1.dp, bottom = 1.dp)) {
         Text(
             text = breakRow.label(),
-            style = TextStyle(color = ColorProvider(Palette.beige), fontSize = 10.sp),
+            style = TextStyle(color = ColorProvider(palette.beige), fontSize = 9.sp),
             maxLines = 1,
         )
     }

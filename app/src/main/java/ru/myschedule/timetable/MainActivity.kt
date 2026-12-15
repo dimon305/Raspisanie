@@ -21,19 +21,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            AppTheme {
-                val repository = remember { ScheduleRepository(applicationContext) }
-                val state by repository.state.collectAsState(initial = ScheduleState.default())
-                val scope = rememberCoroutineScope()
-                var screen by remember { mutableStateOf<Screen>(Screen.Today) }
+            val repository = remember { ScheduleRepository(applicationContext) }
+            val state by repository.state.collectAsState(initial = ScheduleState.default())
+            val scope = rememberCoroutineScope()
+            var screen by remember { mutableStateOf<Screen>(Screen.Today) }
 
-                val onAction: (suspend () -> Unit) -> Unit = { block ->
-                    scope.launch {
-                        block()
-                        WidgetUpdater.refresh(applicationContext)
-                    }
+            val onAction: (suspend () -> Unit) -> Unit = { block ->
+                scope.launch {
+                    block()
+                    WidgetUpdater.refresh(applicationContext)
                 }
+            }
 
+            AppTheme(design = state.design) {
                 AppRoot(
                     state = state,
                     repository = repository,
@@ -49,5 +49,6 @@ class MainActivity : ComponentActivity() {
 sealed interface Screen {
     data object Today : Screen
     data object Settings : Screen
+    data object Designs : Screen
     data class DayEdit(val dayIndex: Int) : Screen
 }

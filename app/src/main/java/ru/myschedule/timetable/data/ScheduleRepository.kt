@@ -21,6 +21,7 @@ class ScheduleRepository(private val context: Context) {
         val slots = stringPreferencesKey("slots")
         val showSeventh = booleanPreferencesKey("show_seventh")
         val widgetSize = stringPreferencesKey("widget_size")
+        val design = stringPreferencesKey("design_style")
     }
 
     val state: Flow<ScheduleState> = context.dataStore.data.map { prefs -> decode(prefs) }
@@ -61,6 +62,16 @@ class ScheduleRepository(private val context: Context) {
         context.dataStore.edit { prefs -> prefs[Keys.widgetSize] = value }
     }
 
+    suspend fun setDesign(value: String) {
+        val safeValue = when (value) {
+            ScheduleState.DESIGN_GLASS,
+            ScheduleState.DESIGN_PREMIUM,
+            ScheduleState.DESIGN_COLORFUL -> value
+            else -> ScheduleState.DESIGN_SOFT
+        }
+        context.dataStore.edit { prefs -> prefs[Keys.design] = safeValue }
+    }
+
     private fun decode(prefs: Preferences): ScheduleState {
         val days = (0 until 5).map { index ->
             decodeList(prefs[Keys.day(index)]).ifEmpty { ScheduleState.DEFAULT_DAYS[index] }
@@ -68,11 +79,18 @@ class ScheduleRepository(private val context: Context) {
         val slots = decodeSlots(prefs[Keys.slots]).let { parsed ->
             if (parsed.size == ScheduleState.DEFAULT_SLOTS.size) parsed else ScheduleState.DEFAULT_SLOTS
         }
+        val design = when (prefs[Keys.design]) {
+            ScheduleState.DESIGN_GLASS,
+            ScheduleState.DESIGN_PREMIUM,
+            ScheduleState.DESIGN_COLORFUL -> prefs[Keys.design]!!
+            else -> ScheduleState.DESIGN_SOFT
+        }
         return ScheduleState(
             days = days,
             slots = slots,
             showSeventh = prefs[Keys.showSeventh] ?: true,
             widgetSize = prefs[Keys.widgetSize] ?: ScheduleState.SIZE_AUTO,
+            design = design,
         )
     }
 

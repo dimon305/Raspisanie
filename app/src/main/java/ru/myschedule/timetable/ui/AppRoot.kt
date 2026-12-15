@@ -17,6 +17,15 @@ fun AppRoot(
         Screen.Today -> TodayScreen(
             state = state,
             onOpenSettings = { onScreenChange(Screen.Settings) },
+            onOpenDesigns = { onScreenChange(Screen.Designs) },
+        )
+        Screen.Designs -> DesignGalleryScreen(
+            currentDesign = state.design,
+            onBack = { onScreenChange(Screen.Today) },
+            onSelectDesign = { design ->
+                onAction { repository.setDesign(design) }
+                onScreenChange(Screen.Today)
+            },
         )
         Screen.Settings -> SettingsScreen(
             state = state,
